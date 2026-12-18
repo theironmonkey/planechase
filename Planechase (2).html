@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Planechase | Tabletop Tracker</title>
+  <style>
+:root { color-scheme:dark; --bg:#17191D; --panel:#22242A; --line:#405157; --ink:#E8E9DF; --muted:#B1C3C6; --gold:#8ADCD2; --rose:#F0A4B5; }
+* { box-sizing:border-box; }
+[hidden] { display:none !important; }
+body { margin:0; min-width:300px; background:linear-gradient(90deg,var(--bg) calc(50% - 46rem),#20535C 50%,var(--bg) calc(50% + 46rem)); min-height:100vh; color:var(--ink); font: 16px/1.5 system-ui,sans-serif; }
+header { background:radial-gradient(ellipse at 77% -90%, #21545A 0%, #33321B 47%, transparent 78%), linear-gradient(110deg,#33321B,#22242A); border-bottom:1px solid var(--line); }
+.wrap { width:min(100% - 32px, 2240px); margin:auto; }
+header .wrap { padding:20px 0 22px; }
+h1,h2,h3 { font-family:Georgia,serif; font-weight:normal; line-height:1.1; margin:0; }
+h1 { font-size:clamp(2.7rem,6vw,5rem); letter-spacing:-.045em; color:var(--gold); }
+h2 { font-size:1.65rem; }
+h3 { font-size:1.25rem; overflow-wrap:anywhere; }
+p { margin:.45rem 0 0; }
+header p, .muted { color:var(--muted); }
+.row,.controls { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+button, input, select { font:inherit; border:1px solid var(--line); background:#1C1E23; color:var(--ink); border-radius:7px; padding:8px 12px; }
+button { cursor:pointer; }
+button:hover:not(:disabled) { border-color:var(--gold); }
+button:disabled { opacity:.45; cursor:default; }
+:focus-visible { outline:2px solid var(--gold); outline-offset:3px; }
+.primary { background:#21545A; color:#E8E9DF; border-color:var(--gold); font-weight:700; }
+main { padding:20px 0 36px; }
+summary { cursor:pointer; color:var(--gold); font-size:1.1rem; font-weight:700; }
+header{background:none}.header-wrap,main{width:min(100% - 32px,2240px);margin:auto}.header-wrap{padding:20px 0 22px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px} .grid>section,.grid>details{grid-column:span 12;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:17px;min-width:0;margin:0}
+h2,a,b,strong{color:var(--gold)}
+h2{border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:14px}
+.row{margin:12px 0}label{display:grid;gap:5px;color:var(--muted)}input,select{min-width:0;max-width:100%}
+.options,#players,#scores,#gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:16px;margin:16px 0}
+.options label+label{border-left:1px solid var(--line);padding-left:16px}
+.grid>.left{grid-column:span 4}.grid>.right{grid-column:span 8}
+#scene{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;align-items:center}
+.frame{aspect-ratio:1.4;position:relative;background:#17191d;border-radius:12px;overflow:hidden;display:grid;place-items:center;width:100%;padding:0}
+.frame img{position:absolute;width:100%;height:100%;object-fit:contain;transition:scale .2s}
+.frame:hover img{scale:1.04}
+.frame img.vertical{width:71.43%;height:140%;transform:rotate(90deg)}
+#rules{white-space:pre-line}#log{max-height:220px;overflow:auto}
+#scores>div,#result{padding:12px;background:#191e23;border-radius:8px;border:1px solid var(--line);overflow-wrap:anywhere}
+#scores .active{border-color:var(--gold)}#scores input{width:5em;text-align:center}
+dialog{background:var(--panel);color:inherit;width:min(94vw,950px);border:1px solid var(--line);border-radius:14px}
+dialog::backdrop{background:#000c}#gallery{text-align:center}#gallery .frame{margin-bottom:6px}
+@media(max-width:1050px){#scene{grid-template-columns:1fr}}
+@media(max-width:770px){.grid>.left,.grid>.right{grid-column:span 12}.options label+label{border:none;padding:0}main,.header-wrap{width:calc(100% - 24px)}}
+#builder{border-block:1px solid var(--line);padding:16px 0;margin-bottom:16px}
+#sets label{display:flex;align-items:center;cursor:pointer}#sets{gap:10px 20px}
+#choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(210px,100%),1fr));gap:12px;max-height:54vh;overflow:auto;padding:6px}
+#choices article{display:flex;flex-direction:column;gap:6px;padding:7px;border:1px solid var(--line);border-radius:10px}
+#choices article.picked{background:#163637;border-color:var(--gold)}
+#choices article button:last-child{flex:1;overflow-wrap:anywhere}
+#choices small{color:var(--muted)}#choices .frame{flex-shrink:0}
+#validation{white-space:pre-line;color:var(--gold)}
+#result{display:flex;align-items:center;gap:17px;margin:14px 0;padding:16px 14px 20px}
+#die{flex:none;width:clamp(62px,6vw,84px);aspect-ratio:1;display:grid;place-items:center;border:1px solid #91d4cd;border-radius:20%;color:#9ef4e2;background:linear-gradient(145deg,#39555c,#13272c 72%);box-shadow:inset 2px 3px 4px #ffffff25,inset -3px -3px 6px #0005,0 5px #102225,0 6px #4f7778,0 9px 12px #0006}
+#die svg{width:78%;height:78%;fill:currentColor;filter:drop-shadow(0 1px 2px #0009)}
+#die.chaotic{color:#ffb67a;border-color:#ea9b60;background:linear-gradient(145deg,#654334,#291c1b 72%)}
+#die.idle{opacity:.68;font:2rem Georgia}
+#faceName{display:block;margin-bottom:3px;font-size:1.05rem}
+#rollMessage{font-size:.94rem;color:var(--muted)}
+</style></head>
+<body><header><div class="header-wrap"><h1>Planechase</h1><p>Tabletop companion for the physical game and planar decks</p></div></header>
+<main><div class="grid">
+<section id="setup"><h2>Game Setup</h2>
+<div class="options">
+<label>Planar deck<select id="mode"><option>Shared deck</option><option>Individual decks</option></select></label>
+<label>Players<select id="count"><option value="1">1 (Solo)</option><option>2</option><option>3</option><option selected>4</option></select></label>
+<label>Starting life<input type="number" id="life" value="20" min="1"></label>
+<label>Deck selection<select id="size"><option>All planes</option><option>Minimum legal size</option><option>Build custom deck</option></select></label>
+<label>Phenomena<select id="phen"><option>Planes only</option><option>Include phenomena</option></select></label></div>
+<div id="players"></div><div id="builder" hidden>
+<h3>Planar deck builder</h3>
+<div class="row"><select id="target" aria-label="Deck to edit"></select><button id="copyDeck">Copy to all players</button></div>
+<p id="validation" role="status"></p>
+<details open><summary>Filter by set</summary><div class="row" id="sets"></div><button id="allSets">Show all sets</button></details>
+<div class="row"><input type="search" id="query" placeholder="Search card names" aria-label="Search card names"><select id="kind" aria-label="Card type"><option>All types</option><option>Planes</option><option>Phenomena</option></select><select id="included" aria-label="Selection"><option>All cards</option><option>In deck</option><option>Not in deck</option></select><button id="resetFilters">Reset filters</button></div>
+<div class="row"><button class="primary" id="addMatches">Add matching cards</button><button id="removeMatches">Remove matching cards</button><button id="clearDeck">Clear deck</button><span id="matches"></span></div>
+<p class="muted">Filters only change what you see. Select a card by name or click its image to enlarge. Each name counts once across sets.</p>
+<div id="choices"></div></div><p class="muted" id="info"></p>
+<div class="row"><button class="primary" id="start">Start Game</button><button id="resume" hidden>Resume Game</button><button id="retry">Refresh cards</button><span id="status" role="status"></span></div></section>
+<section class="left" hidden><h2 id="turn"></h2><p id="deck"></p><div class="row"><button class="primary" id="roll"></button><button id="next">Next Turn</button></div>
+<div id="result" aria-live="polite" aria-atomic="true">
+<div id="die" aria-hidden="true">
+<span id="idleFace">?</span>
+<!-- https://files.mtg.wiki/Planeswalker_watermark.svg -->
+<svg id="walkFace" hidden viewBox="0 0 158.75 252.14791"><g transform="translate(0 0)"><path d="m 79.274541,0.03584675 c -0.670549,3.2e-6 -1.340489,0.2255792 -1.353209,0.6766123 C 76.111241,65.071695 65.652911,103.50373 65.652911,103.50373 l -10.96469,1.07032 c 0,0 -6.70798,-13.688223 -10.295448,-76.48461 -0.06669,-1.168074 -3.439653,-1.167858 -3.510123,0 -3.789956,62.869223 -12.535818,82.83489 -12.535818,82.83489 l -10.194989,2.7744 c 0,0 -5.95507,-7.54927 -10.2629485,-52.080743 -0.10299,-1.064611 -3.137599,-1.067212 -3.208744,0 -2.952099,44.282593 -4.680152,69.789403 -4.680152,69.789403 0,0 69.0907825,21.73264 77.9213325,119.37937 0.16005,1.77002 2.56895,1.76413 2.70718,0 C 88.266531,153.28954 158.75,131.40739 158.75,131.40739 c 0,0 -2.28752,-26.04534 -5.3154,-69.789403 -0.0678,-0.978105 -2.85295,-0.976454 -2.94135,0 -3.8922,42.995833 -11.0319,52.080743 -11.0319,52.080743 l -9.02495,-2.7744 c 0,0 -8.80809,-15.887427 -13.23755,-82.83489 -0.0699,-1.056193 -3.10909,-1.055679 -3.17549,7.39e-4 -4.17284,66.374024 -10.66404,76.483871 -10.66404,76.483871 l -10.328699,-1.07032 c 0,0 -10.6462,-38.44508 -12.40211,-102.79127095 -0.0127,-0.4510442 -0.68341,-0.6766155 -1.35397,-0.6766123 z"/></g></svg>
+<!-- https://files.mtg.wiki/CHAOS.svg -->
+<svg id="chaosFace" hidden viewBox="0 0 600 500.00671"><g transform="translate(-41.263568,-24.637031)"><path d="m 421.97231,24.637031 c -183.83967,8.4 21.26494,164.969709 -82.41985,247.499589 0,0 -0.014,0.028 -0.0279,0.028 -0.006,-0.028 -0.0196,-0.0391 -0.035,-0.0503 -0.51002,0.20408 -0.96004,0.44004 -1.46503,0.64496 -72.61987,29.39505 -153.4747,-88.57484 -155.82971,35.3798 38.34993,-57.5298 55.83488,-1.36486 118.87477,-4.88492 C 270.45464,343.70423 285.46464,411.5739 234.41973,422.61885 141.16991,442.78386 72.935055,329.42404 78.620016,258.27417 91.245009,100.26459 215.06975,28.429727 338.02453,35.834683 175.27484,3.2447686 37.310135,137.37951 41.35011,276.51915 c 4.640014,159.54973 89.28481,237.6346 219.20453,248.1246 183.83964,-8.38988 -21.26495,-164.9798 82.41992,-247.49948 0.008,0 0.014,-0.028 0.028,-0.028 0.014,0.028 0.0196,0.0391 0.0349,0.0503 0.51,-0.20409 0.95999,-0.44005 1.46998,-0.64497 72.61487,-29.39505 153.47966,88.57459 155.82469,-35.38007 -38.34491,57.5298 -55.83491,1.36513 -118.87475,4.88491 30.61492,-40.44978 15.61493,-108.31966 66.65484,-119.35465 93.25483,-20.16496 161.47967,93.18472 155.79471,164.33458 C 591.29195,449.02636 467.46217,520.85111 344.50744,513.44615 507.25712,546.03612 645.22182,411.90122 641.17681,272.75168 636.54183,113.2119 551.88703,35.137045 421.97231,24.637059 z"/></g></svg>
+</div><div><strong id="faceName"></strong><span id="rollMessage"></span></div></div><div class="row"><button id="walk">Planeswalk</button><button id="chaos">Chaos</button></div>
+<p class="muted">Use these two buttons for card effects or a physical die. Only Roll Die increases the mana cost.</p>
+<div class="row"><button id="undo">Undo</button><button id="newgame">New Game</button></div></section>
+<section class="right" hidden><h2 id="title"></h2><div id="scene"><div id="art"></div><div><strong id="type"></strong><p id="rules"></p><div class="row"><button id="resolve">Continue</button></div></div></div></section>
+<details hidden open><summary>Players</summary><div id="scores"></div></details>
+<details hidden open><summary>Battle log</summary><ol id="log"></ol></details>
+<details hidden id="collection"><summary>Card gallery and deck counts</summary><div class="row"><select id="which" aria-label="Deck"></select><input id="filter" placeholder="Find a card" type="search"><span id="total"></span></div><div id="gallery"></div></details>
+<details id="help"><summary>Planechase quick reference</summary>
+<ol><li>Shuffle each planar deck. The starting player reveals the first plane, skipping phenomena. Its effects apply to everyone.</li>
+<li>During your main phase with the stack empty, roll for free once. Each subsequent voluntary roll costs one more generic mana. Pay at the table.</li>
+<li>Four faces are blank. Chaos triggers the plane’s chaos ability. The planeswalker face triggers a planeswalk. Allow responses before resolving triggers.</li>
+<li>Return the old plane to the bottom of its owner’s deck. Reveal from the shared deck or the active player’s deck. Resolve each phenomenon at the table, put it on the bottom and continue revealing.</li>
+<li>In solo mode, Next Turn resets your roll cost and keeps you on the same player. Use at least 10 cards with up to two phenomena.</li>
+<li>Use unique names per deck. Shared decks need 10 cards per player up to a minimum capped at 40, with at most two phenomena per player. Individual decks need at least 10 cards with at most two phenomena.</li></ol>
+<a href="https://magic.wizards.com/en/formats/planechase" target="_blank" rel="noopener">Wizards of the Coast rules</a> · <a href="https://scryfall.com/search?as=grid&order=set&q=t%3Aplane&unique=cards" target="_blank" rel="noopener">Planes on Scryfall</a></details>
+</div></main><dialog id="zoom"><form method="dialog"><button>Close</button></form><div id="large"></div></dialog>
+<script>
+const $=id=>document.getElementById(id),option=id=>$(id).selectedIndex,
+shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let pool=[],cards=[],g,historyList=[],loading=false
+function names(){
+let old=[...$('players').querySelectorAll('input')].map(i=>i.value)
+$('players').replaceChildren()
+for(let i=0;i<+$('count').value;i++){
+let l=document.createElement('label'),a=document.createElement('input')
+l.textContent=i?'Player '+(i+1):'Player 1 · starts';a.maxLength=32;a.value=old[i]??'Player '+(i+1);l.append(a);$('players').append(l)}
+info()}
+const selections=Array.from({length:5},()=>new Map()),sets=new Set()
+const custom=()=>option('size')===2, keys=()=>option('mode')?Array.from({length:+$('count').value},(_,i)=>i+1):[0]
+const target=()=>selections[+$('target').value],playerName=i=>i?($('players').querySelectorAll('input')[i-1].value.trim()||'Player '+i):'Shared deck'
+function buildSets(){
+let labels=new Map()
+for(let c of pool)for(let p of c.prints)labels.set(p.code,p.label)
+$('sets').replaceChildren(...[...labels].sort((a,b)=>a[1].localeCompare(b[1])).map(([code,name])=>{
+let l=document.createElement('label'),box=document.createElement('input')
+box.type='checkbox';box.checked=sets.has(code);box.onchange=()=>{if(box.checked)sets.add(code);else sets.delete(code);draw()}
+l.append(box,name+' ('+code.toUpperCase()+')');return l}))
+for(let d of selections)for(let n of d.keys())if(!pool.some(c=>c.name===n))d.delete(n)}
+function validate(){
+let ok=true
+$('validation').textContent=keys().map(i=>{
+let d=selections[i],m=i?1:+$('count').value,p=pool.filter(c=>c.ph&&d.has(c.name)).length
+let issues=[]
+if(d.size<10*m)issues.push('add '+(10*m-d.size)+' more')
+if(p>2*m)issues.push('remove '+(p-2*m)+' phenomena')
+if(issues.length)ok=false
+return playerName(i)+' · '+d.size+' cards (min '+10*m+') · '+p+' phenomena (max '+2*m+') · '+(issues.join(', ')||'Ready')
+}).join('\n')
+$('start').disabled=loading||!ok}
+function draw(){
+let d=target(),q=$('query').value.trim().toLowerCase(),k=option('kind'),v=option('included')
+let list=pool.filter(c=>(!sets.size||c.prints.some(p=>sets.has(p.code)))&&c.name.toLowerCase().includes(q)&&(!k||c.ph===(k===2))&&(!v||d.has(c.name)===(v===1))).sort((a,b)=>a.name.localeCompare(b.name))
+let print=c=>c.prints.find(p=>sets.has(p.code))||c.prints.find(p=>p.code===d.get(c.name))||c.prints[0]
+$('matches').textContent=list.length+' matching cards'
+$('addMatches').onclick=()=>{for(let c of list)d.set(c.name,print(c).code);draw()}
+$('removeMatches').onclick=()=>{for(let c of list)d.delete(c.name);draw()}
+$('choices').replaceChildren(...list.map(c=>{
+let tile=document.createElement('article'),btn=document.createElement('button'),label=document.createElement('small'),p=print(c)
+label.textContent=p.label+' · '+(c.ph?'Phenomenon':'Plane')
+function paint(){let selected=d.has(c.name);tile.className=selected?'picked':'';btn.textContent=(selected?'✓ ':'+ ')+c.name;btn.setAttribute('aria-pressed',selected)}
+btn.onclick=()=>{if(d.has(c.name))d.delete(c.name);else d.set(c.name,p.code);if(v)draw();else{paint();validate()}}
+paint();tile.append(frame({...c,img:p.img||c.img}),label,btn);return tile}))
+validate()}
+$('target').onchange=$('kind').onchange=$('included').onchange=$('query').oninput=draw
+$('allSets').onclick=()=>{sets.clear();buildSets();draw()}
+$('resetFilters').onclick=()=>{$('query').value='';$('kind').selectedIndex=$('included').selectedIndex=0;$('allSets').onclick()}
+$('clearDeck').onclick=()=>{if(confirm('Clear this entire deck?')){target().clear();draw()}}
+$('copyDeck').onclick=()=>{if(confirm('Replace all other players’ decks with this selection?')){let d=target();for(let i of keys())selections[i]=new Map(d);draw()}}
+$('players').onchange=()=>{if(custom())info()}
+function info(){
+$('builder').hidden=!custom();$('phen').parentElement.hidden=custom();$('info').hidden=custom()
+if(custom()){
+let old=+$('target').value
+$('target').replaceChildren(...keys().map(i=>new Option(playerName(i),i)))
+$('target').value=keys().includes(old)?old:keys()[0]
+$('copyDeck').hidden=keys().length===1;buildSets();draw();return}
+let m=option('mode')?1:+$('count').value,n=pool.filter(c=>!c.ph).length,p=option('phen')?Math.min(m*2,pool.length-n):0
+$('info').textContent=(+$('count').value===1?'Solo · One shuffled deck':m===1?'Each player gets an independently shuffled deck':'Everyone shares one shuffled deck')+' · '+(option('size')?10*m:n+p)+' cards · '+p+' phenomena'
+$('start').disabled=loading||n<10*m||!!option('phen')&&!p}
+for(let id of ['mode','size','phen'])$(id).onchange=info
+$('count').onchange=names;names()
+async function load(){
+loading=true;info();$('retry').disabled=true;$('status').textContent='Loading Scryfall cards…'
+try{
+let url='https://api.scryfall.com/cards/search?order=set&unique=prints&q='+encodeURIComponent('t:plane or t:phenomenon'),map=new Map()
+while(url){
+let r=await fetch(url,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(15000)})
+if(!r.ok)throw Error()
+let page=await r.json()
+for(let c of page.data)if(/^(Plane\b|Phenomenon\b)/.test(c.type_line)){
+let img=c.image_uris?.large||c.image_uris?.normal
+if(!map.has(c.name))map.set(c.name,{name:c.name,type:c.type_line,ph:c.type_line.startsWith('Phenomenon'),rules:c.oracle_text||'',img,prints:[]})
+let prints=map.get(c.name).prints
+if(!prints.some(p=>p.code===c.set))prints.push({code:c.set,label:c.set_name,img})}
+url=page.next_page;if(url)await new Promise(r=>setTimeout(r,180))}
+if([...map.values()].filter(c=>!c.ph).length<40)throw Error()
+pool=[...map.values()];try{localStorage.setItem('pcCatalogSets3',JSON.stringify(pool))}catch{}
+$('status').textContent=pool.filter(c=>!c.ph).length+' planes loaded from Scryfall'
+}catch{
+try{pool=JSON.parse(localStorage.getItem('pcCatalogSets3'))||pool}catch{}
+$('status').textContent=pool.length?'Using saved card data.':'Could not reach Scryfall. Check your connection and refresh cards.'}
+loading=false;$('retry').disabled=false;info()}
+$('retry').onclick=load;load()
+function showSetup(on){
+$('setup').hidden=!on
+document.querySelectorAll('.grid> :not(#setup,#help)').forEach(x=>x.hidden=on)
+$('resume').hidden=!g}
+$('newgame').onclick=()=>showSetup(true)
+$('resume').onclick=()=>showSetup(false)
+$('start').onclick=()=>{
+if(!$('life').reportValidity()||!$('life').value)return
+cards=pool.slice()
+let names=[...$('players').querySelectorAll('input')].map((a,i)=>a.value.trim()||'Player '+(i+1)),m=option('mode')?1:names.length
+let ids=cards.map((_,i)=>i),planes=ids.filter(i=>!cards[i].ph),ph=ids.filter(i=>cards[i].ph)
+let decks=custom()?keys().map(i=>shuffle([...selections[i]].map(([name,code])=>{
+let c=pool.find(c=>c.name===name)
+return cards.push({...c,img:c.prints.find(p=>p.code===code)?.img||c.img})-1
+}))):Array.from({length:m===1?names.length:1},()=>{
+let extras=option('phen')?shuffle(ph).slice(0,m*2):[]
+return shuffle([...shuffle(planes).slice(0,option('size')?10*m-extras.length:planes.length),...extras])})
+g={names,decks,hp:names.map(()=>+$('life').value),owner:0,t:0,r:0,face:'',log:[],pending:false}
+historyList=[]
+let d=decks[0],skip=[]
+while(cards[d[0]].ph)skip.push(d.shift())
+g.id=d.shift();d.push(...shuffle(skip))
+$('which').replaceChildren(...decks.map((_,i)=>new Option(decks.length===1?'Shared deck':names[i],i)))
+$('filter').value='';$('collection').open=false;showSetup(false);note('Starting plane · '+current().name)}
+const current=()=>cards[g.id],active=()=>g.t%g.names.length,source=()=>active()%g.decks.length
+function save(){historyList.push(structuredClone(g));if(historyList.length>40)historyList.shift()}
+function note(msg){g.msg=msg;g.log.unshift('Turn '+(g.t+1)+' · '+g.names[active()]+' — '+msg);render()}
+function travel(){
+g.decks[g.owner].push(g.id);g.owner=source();g.id=g.decks[g.owner].shift();g.pending=false
+note((current().ph?'Resolve this phenomenon at the table · ':'Planeswalked to ')+current().name)}
+function chaos(){note('Chaos · Resolve the chaos ability of '+current().name+' at the table.')}
+$('roll').onclick=()=>{save();g.r++;let n=Math.floor(Math.random()*6)
+g.face=n===5?'Planeswalk':n===4?'Chaos':'Blank'
+if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+$('die').animate?.([{transform:'perspective(300px) rotateX(-170deg) rotateZ(-45deg) scale(.76)'},{transform:'perspective(300px) rotateX(12deg) rotateZ(6deg) scale(1.05)',offset:.78},{transform:'none'}],{duration:360,easing:'ease-out'})
+if(n===5){g.pending=true;note('Planeswalker · Resolve the trigger to leave this plane.')}
+else if(n===4)chaos();else note('Blank · Stay on '+current().name+'.')}
+$('walk').onclick=()=>{save();travel()}
+$('resolve').onclick=$('walk').onclick
+$('chaos').onclick=()=>{save();chaos()}
+$('next').onclick=()=>{save();g.t++;g.r=0;g.face="";note('Turn started · First roll is free.')}
+$('undo').onclick=()=>{g=historyList.pop();render()}
+function frame(c,big=false){
+let b=document.createElement('button'),img=new Image()
+b.className='frame';b.title=big?'Close':'Enlarge '+c.name;b.textContent=c.name;img.alt=c.name;img.loading='lazy'
+img.onload=()=>{if(img.naturalHeight>img.naturalWidth)img.className='vertical';b.firstChild.textContent=''}
+img.onerror=()=>img.remove();if(c.img){img.src=c.img;b.append(img)}
+b.onclick=()=>{if(big)return $('zoom').close();$('large').replaceChildren(frame(c,true));$('zoom').showModal()}
+return b}
+function render(){
+let c=current(),lock=c.ph||g.pending
+$('turn').textContent='Turn '+(g.t+1)+' · '+g.names[active()]
+$('deck').textContent=(g.decks.length===1?'Shared deck':g.names[active()]+'’s deck')+' · '+g.decks[source()].length+' face down'
+$('roll').textContent='Roll Die · '+(g.r?g.r+' mana':'Free')
+for(let id of ['roll','next','walk','chaos'])$(id).disabled=lock
+$('undo').disabled=!historyList.length;$('resolve').hidden=!lock
+$('resolve').textContent=c.ph?'Phenomenon resolved · Reveal next':'Resolve planeswalk'
+$('title').textContent=(c.ph?'Phenomenon':'Current plane')+' · '+c.name
+$('idleFace').hidden=!!g.face
+$('walkFace').toggleAttribute('hidden',g.face!=='Planeswalk')
+$('chaosFace').toggleAttribute('hidden',g.face!=='Chaos')
+$('die').className=!g.face?'idle':g.face==='Chaos'?'chaotic':''
+$('faceName').textContent=g.face?'Roll '+g.r+' · '+g.face:'Planar die · Ready'
+$('rollMessage').textContent=g.msg;$('type').textContent=c.type;$('rules').textContent=c.rules
+$('art').replaceChildren(frame(c))
+$('log').replaceChildren(...g.log.map(s=>{let li=document.createElement('li');li.textContent=s;return li}))
+$('scores').replaceChildren(...g.names.map((name,i)=>{
+let box=document.createElement('div');box.className=i===active()?'active':''
+box.innerHTML='<b></b><div class="row"><button>−1</button><input type="number"><button>+1</button></div>'
+box.firstChild.textContent=name
+let input=box.querySelector('input');input.value=g.hp[i];input.setAttribute('aria-label',name+' life')
+function change(v){if(Number.isSafeInteger(v)){save();g.hp[i]=v;$('undo').disabled=false}input.value=g.hp[i]}
+input.onchange=()=>change(input.value===''?NaN:+input.value)
+box.querySelectorAll('button').forEach((b,k)=>b.onclick=()=>change(g.hp[i]+(k?1:-1)))
+return box}))
+gallery()}
+function gallery(){
+if(!g||!$('collection').open)return
+let i=+$('which').value,list=[...g.decks[i],...(g.owner===i?[g.id]:[])].map(j=>cards[j]).filter(c=>c.name.toLowerCase().includes($('filter').value.toLowerCase())).sort((a,b)=>a.name.localeCompare(b.name))
+$('total').textContent=list.length+' cards · '+list.filter(c=>c.ph).length+' phenomena'
+$('gallery').replaceChildren(...list.map(c=>{let d=document.createElement('div');d.append(frame(c),c.name);return d}))}
+$('collection').ontoggle=$('which').onchange=$('filter').oninput=gallery
+</script></body></html>
